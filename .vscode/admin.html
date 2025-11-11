@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-shell mobile-root">
+  <aside class="sidebar" id="sidebarAdmin">
+    <div class="logo-mini admin-blob">NC</div>
+    <nav class="side-nav">
+      <a href="#" class="side-link active">Dashboard</a>
+      <a href="#" class="side-link">Reports</a>
+      <a href="#" class="side-link">Profile</a>
+    </nav>
+    <div style="margin-top:auto;padding:12px">
+      <button id="logoutAdmin" class="btn ghost small">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-bar">
+      <div><strong>Admin</strong><div class="muted-sm">Role: admin</div></div>
+      <div style="margin-left:auto" class="muted-sm">Responsive admin</div>
+    </header>
+
+    <section class="content">
+      <div class="card stats">
+        <div class="stat-box"><div class="muted-sm">Total</div><div id="statTotal">0</div></div>
+        <div class="stat-box"><div class="muted-sm">Pending</div><div id="statPending">0</div></div>
+        <div class="stat-box"><div class="muted-sm">Resolved</div><div id="statResolved">0</div></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="filterStatus" class="input" style="width:180px"><option value="all">All</option><option>Pending</option><option>In-Progress</option><option>Resolved</option></select>
+          <input id="filterTag" class="input" placeholder="Filter by tag (Streetlight)" style="flex:1"/>
+          <button id="exportCsv" class="btn ghost small">Export CSV</button>
+        </div>
+
+        <div id="adminList" style="margin-top:12px">
+          <div class="muted">No reports yet</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNavAdmin">
+    <a class="nav-item active">📊<small>Dash</small></a>
+    <a class="nav-item">🗂️<small>Reports</small></a>
+    <a class="nav-item">⚙️<small>Profile</small></a>
+  </nav>
+
+  <script src="script.js"></script>
+  <script>
+    verifyRoleOrRedirect('admin','login-admin.html');
+    initAdminPage();
+    document.getElementById('logoutAdmin').addEventListener('click', ()=> logoutAndRedirect('login-admin.html'));
+
+    // Export CSV
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      const store = loadStore();
+      if(!store.reports.length){ alert('No reports to export'); return; }
+      const rows = [['id','description','tags','status','created','notes','lat','lng']];
+      store.reports.forEach(r=>{
+        rows.push([r.id, `"${r.description.replace(/"/g,'""')}"`, `"${r.tags.join(';')}"`, r.status, new Date(r.created).toISOString(), `"${(r.notes||'').replace(/"/g,'""')}"`, r.location[0], r.location[1]]);
+      });
+      const csv = rows.map(r=>r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'reports.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // responsive: sidebar on desktop
+    function handleResize(){
+      if(window.innerWidth >= 900){
+        document.getElementById('sidebarAdmin').style.display = 'flex';
+        document.getElementById('bottomNavAdmin').style.display = 'none';
+      } else {
+        document.getElementById('sidebarAdmin').style.display = 'none';
+        document.getElementById('bottomNavAdmin').style.display = 'flex';
+      }
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+  </script>
+</body>
+</html>

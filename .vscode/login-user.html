@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>User Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mobile-root">
+  <main class="center-card">
+    <div class="card-blob">NC</div>
+    <h2 class="card-title">User Login</h2>
+    <p class="subtle">Sign in to submit reports</p>
+
+    <div class="form-card">
+      <input id="u_user" class="input" placeholder="username (demo)"/>
+      <input id="u_pass" class="input" placeholder="password (demo)" type="password"/>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button id="u_login" class="btn primary">Sign In</button>
+        <a class="btn ghost" href="index.html">Back</a>
+      </div>
+      <p id="u_err" class="muted error"></p>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById('u_login').addEventListener('click', ()=>{
+      const u = (document.getElementById('u_user').value||'').trim();
+      const p = (document.getElementById('u_pass').value||'').trim();
+      if(u==='demo' && p==='demo'){ localStorage.setItem('nc_role','user'); location.href='user.html'; }
+      else document.getElementById('u_err').textContent = 'Invalid credentials';
+    });
+  </script>
+</body>
+</html>

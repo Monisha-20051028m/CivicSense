@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mobile-root">
+  <main class="center-card">
+    <div class="card-blob admin-blob">NC</div>
+    <h2 class="card-title">Admin Login</h2>
+    <p class="subtle">Admin sign in to manage reports</p>
+
+    <div class="form-card">
+      <input id="a_user" class="input" placeholder="username (admin)"/>
+      <input id="a_pass" class="input" placeholder="password (admin)" type="password"/>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button id="a_login" class="btn primary">Sign In</button>
+        <a class="btn ghost" href="index.html">Back</a>
+      </div>
+      <p id="a_err" class="muted error"></p>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById('a_login').addEventListener('click', ()=>{
+      const u = (document.getElementById('a_user').value||'').trim();
+      const p = (document.getElementById('a_pass').value||'').trim();
+      if(u==='admin' && p==='admin'){ localStorage.setItem('nc_role','admin'); location.href='admin.html'; }
+      else document.getElementById('a_err').textContent = 'Invalid admin credentials';
+    });
+  </script>
+</body>
+</html>
